@@ -1,0 +1,20 @@
+=== RESUMEN DEL EXPERIMENTO: K-MEANS CON OPENMP ===
+Compilador: g++ 13.3.0 (-O2 -fopenmp)
+CPU: 4 nucleos (0-3), 1 socket, 1 nodo NUMA
+RAM: ~6.7 GiB total (~4.3 GiB disponibles al inicio), 2.0 GiB swap
+Dataset: covtype.data (72M, 581,012 filas, 54 caracteristicas + 1 etiqueta)
+Parametros: K = 7, max_iter = 20
+
+Tiempos registrados en results/tiempos.csv:
+- 1 hilo:  11.0099 s (Speedup: 1.00x, Eficiencia: 100.0%)
+- 2 hilos:  5.9353 s (Speedup: 1.85x, Eficiencia:  92.7%)
+- 4 hilos:  4.5751 s (Speedup: 2.41x, Eficiencia:  60.2%)
+
+Conteo final de puntos por cluster:
+- Cluster 0: 40567
+- Cluster 1: 23454
+- Cluster 2: 79254
+- Cluster 3: 57540
+- Cluster 4: 139445
+- Cluster 5: 166199
+- Cluster 6: 74553

@@ -1,0 +1,5 @@
+sample_frac,n_rows,n_jobs,model,accuracy,f1_macro,f1_weighted,train_time_s,pred_time_s,total_model_time_s
+1.0,581012,2,SGDClassifier,0.712288,0.481567,0.698728,53.2667,0.0766,53.3433
+1.0,581012,2,DecisionTree_d20,0.903643,0.852008,0.90291,20.5327,0.0467,20.5794
+1.0,581012,2,RandomForest_d20_n50,0.887972,0.844048,0.886045,117.4109,1.391,118.8018
+1.0,581012,2,HistGradientBoosting,0.787691,0.736858,0.785842,17.1831,0.8533,18.0365
