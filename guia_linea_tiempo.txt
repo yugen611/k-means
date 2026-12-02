@@ -3,6 +3,7 @@ GUIA DE EJECUCION Y LINEA DE TIEMPO PARA LA EXPOSICION (PROYECTO COVER-TYPE)
 ================================================================================
 Directorio de trabajo: ~/kmeans-openmp
 Repositorio GitHub:    https://github.com/yugen611/k-means.git (rama main)
+Espacio Overleaf:      https://www.overleaf.com/project/6b0fd55ee3d2d1efc30eb057
 
 NOTA PREVIA ANTES DE EMPEZAR A MOSTRAR EN VIVO:
 Abre una terminal en Linux Mint y situate en la carpeta del proyecto:
@@ -67,7 +68,8 @@ ENUNCIADO / QUE EXPLICAR:
 "Aqui comparamos K-Means secuencial (1 hilo en kmeans_seq.cpp) frente a K-Means
 paralelo con OpenMP (kmeans_omp.cpp) ejecutado con 1, 2 y 4 hilos. Mostramos
 como al repartir el calculo de distancias euclidianas con #pragma omp parallel for
-y acumuladores privados por hilo se reduce el tiempo de ejecucion."
+y acumuladores privados por hilo se reduce el tiempo de ejecucion (de 11.01 s
+con 1 hilo a 5.94 s con 2 hilos y 4.58 s con 4 hilos)."
 
 COMANDOS A EJECUTAR:
     g++ -O2 src/kmeans_seq.cpp -o kmeans_seq
@@ -102,30 +104,65 @@ resultados oficiales del 100% restaurando desde Git con:
     git checkout -- results/metricas.csv results/confusion.csv
 
 --------------------------------------------------------------------------------
-[PASO 6] MINUTO 6:00 - 7:30 | RESULTADOS OFICIALES AL 100% Y REPOSITORIO GITHUB
+[PASO 6] MINUTO 6:00 - 7:30 | RESULTADOS OFICIALES AL 100% Y RECALL POR CLASE
 --------------------------------------------------------------------------------
 ENUNCIADO / QUE EXPLICAR:
-"Finalmente mostramos los resultados ya calculados sobre el 100% del dataset
-(581,012 filas, corrida total de 215.89 s), donde DecisionTree_d20 alcanza
-0.9036 de accuracy y 0.8520 de F1 macro, y verificamos el estado limpio del
-repositorio sincronizado en GitHub para el trabajo colaborativo en Overleaf."
+"Mostramos los resultados ya calculados sobre el 100% del dataset (581,012
+filas, corrida total de 215.89 s), donde DecisionTree_d20 alcanza 0.9036 de
+accuracy y 0.8520 de F1 macro, junto con el archivo results/recall_por_clase.csv
+generado por nuestro companero para analizar el impacto del desbalance en
+las clases minoritarias (como las clases 4, 5 y 6)."
 
 COMANDOS A EJECUTAR:
     cat results/metricas.csv
+    cat results/recall_por_clase.csv
     head -n 15 results/confusion.csv
-    git status
-    git log -n 1
 
 QUE SE MUESTRA EN PANTALLA:
 - Tabla exacta de metricas al 100% (SGDClassifier, DecisionTree_d20,
   RandomForest_d20_n50 e HistGradientBoosting).
-- Matriz de confusion por clase (1 a 7).
-- Commit 238df42 en rama main sincronizado con GitHub.
+- Recall por clase (clases 1 a 7) y matriz de confusion.
+
+--------------------------------------------------------------------------------
+[PASO 7] MINUTO 7:30 - 9:00 | APORTE DEL COMPANERO: GRAFICOS (src/graficos.py)
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"En esta fase toma la palabra nuestro companero (quien trabajo en su VM Debian
+y Overleaf) para mostrar el script src/graficos.py y las 9 figuras generadas a
+300 DPI en la carpeta figures/: distribucion de clases, elevacion por clase,
+comparacion global de modelos, tiempos de ejecucion, las 4 matrices de
+confusion y el grafico de recall por clase."
+
+COMANDOS A EJECUTAR:
+    ls -lh figures/
+    head -n 25 src/graficos.py
+
+QUE SE MUESTRA EN PANTALLA:
+- Listado de las 9 imagenes PNG de alta resolucion en figures/.
+- Codigo del script src/graficos.py sincronizado desde GitHub.
+
+--------------------------------------------------------------------------------
+[PASO 8] MINUTO 9:00 - 10:30 | ARTICULO IEEE EN OVERLEAF Y SINCRONIZACION GIT
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"Finalmente mostramos la integracion completa en el articulo formato IEEE
+(Overleaf), donde se unen las secciones iniciales de metodologia y
+preprocesamiento con el analisis de resultados, discusion del desbalance de
+clases y conclusiones, respaldado todo mediante commits en el repositorio
+colaborativo de GitHub (rama main)."
+
+COMANDOS A EJECUTAR:
+    git status
+    git log -n 3 --oneline
+
+QUE SE MUESTRA EN PANTALLA:
+- Estado limpio del repositorio local y los commits recientes donde se
+  integraron los resultados al 100%, los graficos del companero y las guias.
 
 ================================================================================
 RESUMEN RAPIDO DE RESPUESTA SI TE PREGUNTAN POR QUE NO CORRES EL 100% EN VIVO:
 "La corrida al 100% sobre las 581,012 filas tarda 215.89 segundos (~3.5 min)
 por el entrenamiento de Random Forest con 50 arboles; por eso ejecutamos en
 vivo la muestra estratificada del 10% (~30 s) y mostramos los CSV oficiales
-del 100% ya versionados en GitHub."
+del 100%, los graficos en figures/ y el articulo IEEE sincronizado en GitHub."
 ================================================================================
