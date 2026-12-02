@@ -1,0 +1,131 @@
+================================================================================
+GUIA DE EJECUCION Y LINEA DE TIEMPO PARA LA EXPOSICION (PROYECTO COVER-TYPE)
+================================================================================
+Directorio de trabajo: ~/kmeans-openmp
+Repositorio GitHub:    https://github.com/yugen611/k-means.git (rama main)
+
+NOTA PREVIA ANTES DE EMPEZAR A MOSTRAR EN VIVO:
+Abre una terminal en Linux Mint y situate en la carpeta del proyecto:
+
+    cd ~/kmeans-openmp
+
+================================================================================
+LINEA DE TIEMPO DE EJECUCION (PASO A PASO PARA MOSTRAR EN VIVO)
+================================================================================
+
+--------------------------------------------------------------------------------
+[PASO 1] MINUTO 0:00 - 1:00 | VERIFICACION DEL DATASET Y ESTRUCTURA DEL PROYECTO
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"Primero mostramos la estructura organizada del repositorio y verificamos el
+dataset Forest CoverType (covtype.data), que contiene 581,012 registros y 55
+columnas (54 atributos + la clase Cover_Type del 1 al 7)."
+
+COMANDOS A EJECUTAR:
+    ls -la
+    wc -l data/covtype.data
+    head -n 2 data/covtype.data
+
+QUE SE MUESTRA EN PANTALLA:
+- Carpetas del proyecto (src/, data/, results/, paper/, figures/, anexos/).
+- El conteo exacto de 581,012 filas y las primeras dos filas separadas por comas.
+
+--------------------------------------------------------------------------------
+[PASO 2] MINUTO 1:00 - 2:00 | EJERCICIO 1 C++: LECTURA DE DATOS (loader.cpp)
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"El primer programa en C++ (loader.cpp) se encarga de leer covtype.data linea
+por linea, separar las 54 caracteristicas numericas y la clase real, y validar
+que se carguen las 581,012 filas completas en memoria."
+
+COMANDOS A EJECUTAR:
+    g++ -O2 src/loader.cpp -o loader
+    ./loader
+
+QUE SE MUESTRA EN PANTALLA:
+- Compilacion limpia con optimizacion -O2 y confirmacion de carga de filas.
+
+--------------------------------------------------------------------------------
+[PASO 3] MINUTO 2:00 - 3:00 | EJERCICIO 2 C++: PRUEBA DE HILOS OPENMP (test_omp.cpp)
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"Antes de paralelizar K-Means, ejecutamos test_omp.cpp compilado con -fopenmp
+para comprobar cuantos hilos detecta la CPU y verificar que la clausula
+reduction sume resultados parciales sin condiciones de carrera."
+
+COMANDOS A EJECUTAR:
+    g++ -O2 -fopenmp src/test_omp.cpp -o test_omp
+    OMP_NUM_THREADS=4 ./test_omp
+
+QUE SE MUESTRA EN PANTALLA:
+- Identificacion de los 4 hilos activos y el resultado correcto de la suma.
+
+--------------------------------------------------------------------------------
+[PASO 4] MINUTO 3:00 - 4:30 | EJERCICIOS 3 Y 4 C++: K-MEANS SECUENCIAL VS OPENMP
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"Aqui comparamos K-Means secuencial (1 hilo en kmeans_seq.cpp) frente a K-Means
+paralelo con OpenMP (kmeans_omp.cpp) ejecutado con 1, 2 y 4 hilos. Mostramos
+como al repartir el calculo de distancias euclidianas con #pragma omp parallel for
+y acumuladores privados por hilo se reduce el tiempo de ejecucion."
+
+COMANDOS A EJECUTAR:
+    g++ -O2 src/kmeans_seq.cpp -o kmeans_seq
+    g++ -O2 -fopenmp src/kmeans_omp.cpp -o kmeans_omp
+
+    ./kmeans_seq
+    OMP_NUM_THREADS=1 ./kmeans_omp
+    OMP_NUM_THREADS=2 ./kmeans_omp
+    OMP_NUM_THREADS=4 ./kmeans_omp
+
+QUE SE MUESTRA EN PANTALLA:
+- Tiempo base secuencial frente a los tiempos con 1, 2 y 4 hilos (Speedup).
+
+--------------------------------------------------------------------------------
+[PASO 5] MINUTO 4:30 - 6:00 | PIPELINE PYTHON: PRUEBA RAPIDA AL 10% (entrenar.py)
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"Para los modelos supervisados en Python activamos el entorno virtual (.venv).
+El script src/entrenar.py optimiza la memoria usando float32 para las 10
+variables continuas y uint8 para las 44 binarias y la clase (ocupando solo
+120.24 MB al 100% y 12.02 MB al 10%). Hacemos una particion estratificada 80/20
+con semilla 42 y ejecutamos una corrida de demostracion al 10% con 2 hilos
+(--sample 0.1 --n-jobs 2), que tarda alrededor de 30 segundos."
+
+COMANDOS A EJECUTAR:
+    source .venv/bin/activate
+    python3 src/entrenar.py --sample 0.1 --n-jobs 2
+
+IMPORTANTE (DESPUES DE LA DEMO EN VIVO):
+Como la corrida al 10% sobrescribe results/, vuelve a dejar intactos tus
+resultados oficiales del 100% restaurando desde Git con:
+    git checkout -- results/metricas.csv results/confusion.csv
+
+--------------------------------------------------------------------------------
+[PASO 6] MINUTO 6:00 - 7:30 | RESULTADOS OFICIALES AL 100% Y REPOSITORIO GITHUB
+--------------------------------------------------------------------------------
+ENUNCIADO / QUE EXPLICAR:
+"Finalmente mostramos los resultados ya calculados sobre el 100% del dataset
+(581,012 filas, corrida total de 215.89 s), donde DecisionTree_d20 alcanza
+0.9036 de accuracy y 0.8520 de F1 macro, y verificamos el estado limpio del
+repositorio sincronizado en GitHub para el trabajo colaborativo en Overleaf."
+
+COMANDOS A EJECUTAR:
+    cat results/metricas.csv
+    head -n 15 results/confusion.csv
+    git status
+    git log -n 1
+
+QUE SE MUESTRA EN PANTALLA:
+- Tabla exacta de metricas al 100% (SGDClassifier, DecisionTree_d20,
+  RandomForest_d20_n50 e HistGradientBoosting).
+- Matriz de confusion por clase (1 a 7).
+- Commit 238df42 en rama main sincronizado con GitHub.
+
+================================================================================
+RESUMEN RAPIDO DE RESPUESTA SI TE PREGUNTAN POR QUE NO CORRES EL 100% EN VIVO:
+"La corrida al 100% sobre las 581,012 filas tarda 215.89 segundos (~3.5 min)
+por el entrenamiento de Random Forest con 50 arboles; por eso ejecutamos en
+vivo la muestra estratificada del 10% (~30 s) y mostramos los CSV oficiales
+del 100% ya versionados en GitHub."
+================================================================================
