@@ -1,0 +1,354 @@
+================================================================================
+DOCUMENTACIÓN COMPLETA Y GUÍA DE PROYECTO: DATASET FOREST COVERTYPE
+================================================================================
+
+--------------------------------------------------------------------------------
+SECCIÓN 0: GUÍA RÁPIDA PARA EL EQUIPO, ANÁLISIS E INFORME DEL PROYECTO
+--------------------------------------------------------------------------------
+Antes de revisar la traducción fiel del documento original, ten en cuenta estas
+claves prácticas para programar, exponer y redactar el informe de tu proyecto:
+
+1. MAPEO EXACTO DE LAS 55 COLUMNAS DE `covtype.data` (Índices base 0 en Python):
+   - Columnas [0 a 9]   -> 10 variables cuantitativas (Elevation hasta Horizontal_Distance_To_Fire_Points).
+   - Columnas [10 a 13] -> 4 columnas binarias (0/1) para Wilderness_Area (1 a 4).
+   - Columnas [14 a 53] -> 40 columnas binarias (0/1) para Soil_Type (1 a 40).
+   - Columna  [54]      -> Variable objetivo: Cover_Type (enteros del 1 al 7).
+   * Nota: El archivo original menciona "54 columns of data" refiriéndose a las
+     variables predictoras (X), más 1 columna de clase objetivo (y) = 55 en total.
+
+2. CONVENCIONES PARA PROGRAMAR EN CONJUNTO SIN ERRORES:
+   - Mantén en inglés los nombres exactos de variables (`Elevation`, `Slope`,
+     `Cover_Type`, etc.) en el código, scripts y bases de datos.
+   - Usa las traducciones y descripciones de este archivo para la documentación,
+     gráficos, presentaciones e informes escritos.
+   - El archivo `covtype.data` NO tiene fila de encabezados (`header=None`).
+
+3. PUNTOS CLAVE PARA EL MODELADO Y PREPROCESAMIENTO:
+   - Sin valores faltantes (0 nulos en los 581,012 registros).
+   - Datos crudos sin escalar: las distancias están en metros (0 a >7,000), los
+     índices de sombreado en escala 0-255, y las categóricas ya vienen codificadas
+     en formato One-Hot (0 o 1). Si usas redes neuronales, SVM o KNN, debes
+     escalar únicamente las primeras 10 variables cuantitativas.
+   - Fuerte desbalance de clases: las clases 1 (Spruce/Fir) y 2 (Lodgepole Pine)
+     representan el 85.2% del dataset, mientras que la clase 4 (Cottonwood/Willow)
+     solo representa el 0.47%. En el informe, justifica el uso de métricas como
+     F1-Score macro/ponderado y matriz de confusión además de la exactitud (Accuracy).
+
+4. PUNTOS CLAVE PARA EXPONER Y REDACTAR EL INFORME:
+   - Problema y unidad de análisis: Clasificación multiclase (7 tipos de bosque)
+     sobre parcelas cartográficas de 30 x 30 metros en el Bosque Nacional Roosevelt
+     (norte de Colorado, EE. UU.), usando solo variables cartográficas (sin
+     imágenes satelitales directas).
+   - Relevancia ecológica: Las 4 áreas silvestres tienen mínima intervención humana,
+     por lo que la vegetación responde a factores naturales (elevación, clima y suelo).
+   - Línea base (Benchmark) histórica del estudio original (Blackard & Dean):
+     * División original: 11,340 entrenamiento / 3,780 validación / 565,892 prueba.
+     * Exactitud (Accuracy) de referencia: 70.58% con Red Neuronal (Backpropagation)
+       frente a 58.38% con Análisis Discriminante Lineal (LDA).
+
+
+================================================================================
+TRADUCCIÓN ÍNTEGRA DEL ARCHIVO ORIGINAL (covtype.info.txt)
+================================================================================
+
+El conjunto de datos Forest CoverType (The Forest CoverType dataset)
+
+
+1. Título de la base de datos:
+
+   Datos de tipo de cobertura forestal (Forest Covertype data)
+
+
+2. Fuentes:
+
+   (a) Propietarios originales de la base de datos:
+       Programa de Teledetección y SIG (Remote Sensing and GIS Program)
+       Departamento de Ciencias Forestales (Department of Forest Sciences)
+       Facultad de Recursos Naturales (College of Natural Resources)
+       Universidad Estatal de Colorado (Colorado State University)
+       Fort Collins, CO 80523
+       (contacto: Jock A. Blackard, jblackard 'at' fs.fed.us
+              o Dr. Denis J. Dean, denis.dean 'at' utdallas.edu)
+
+   NOTA: La reutilización de esta base de datos es ilimitada, siempre que se
+         conserve el aviso de derechos de autor de Jock A. Blackard y de la
+         Universidad Estatal de Colorado (Colorado State University).
+
+   (b) Donantes de la base de datos:
+       Jock A. Blackard (jblackard 'at' fs.fed.us)
+       Coordinador SIG (GIS Coordinator)
+       USFS - Inventario y Análisis Forestal (Forest Inventory & Analysis)
+       Estación de Investigación de las Montañas Rocosas (Rocky Mountain Research Station)
+       507 25th Street
+       Ogden, UT 84401
+
+       Dr. Denis J. Dean (denis.dean 'at' utdallas.edu)
+       Profesor
+       Programa en Geografía y Ciencias Geoespaciales
+       Escuela de Ciencias Económicas, Políticas y de Políticas Públicas
+       800 West Campbell Rd
+       Richardson, TX 75080-3021
+
+       Dr. Charles W. Anderson (anderson 'at' cs.colostate.edu)
+       Profesor Asociado
+       Departamento de Ciencias de la Computación (Department of Computer Science)
+       Universidad Estatal de Colorado (Colorado State University)
+       Fort Collins, CO 80523 EE. UU.
+
+   (c) Fecha de donación: Agosto de 1998
+
+
+3. Uso anterior y antecedentes científicos:
+
+   Blackard, Jock A. y Denis J. Dean. 2000. "Comparative Accuracies of Artificial
+       Neural Networks and Discriminant Analysis in Predicting Forest Cover Types
+       from Cartographic Variables." Computers and Electronics in Agriculture
+       24(3):131-151.
+
+   Blackard, Jock A. y Denis J. Dean. 1998. "Comparative Accuracies of Neural
+       Networks and Discriminant Analysis in Predicting Forest Cover Types from
+       Cartographic Variables." Second Southern Forestry GIS Conference.
+       University of Georgia. Athens, GA. Páginas 189-199.
+
+   Blackard, Jock A. 1998. "Comparison of Neural Networks and Discriminant
+       Analysis in Predicting Forest Cover Types." Tesis doctoral (Ph.D.).
+       Department of Forest Sciences. Colorado State University. Fort Collins,
+       Colorado. 165 páginas.
+
+   Resumen de la tesis:
+       Los gestores de recursos naturales encargados de desarrollar estrategias
+   de manejo de ecosistemas requieren información descriptiva básica, incluidos
+   datos de inventario de tierras forestales, para respaldar sus procesos de
+   toma de decisiones. Sin embargo, los gestores generalmente no disponen de este
+   tipo de datos para terrenos enclavados (inholdings) o colindantes que están
+   fuera de su jurisdicción inmediata. Un método para obtener esta información
+   es mediante el uso de modelos predictivos.
+       En este estudio se examinaron dos modelos predictivos: un modelo de red
+   neuronal feedforward y un modelo estadístico más tradicional basado en
+   análisis discriminante. Los objetivos generales de esta investigación fueron,
+   primero, construir estos dos modelos predictivos y, segundo, comparar y
+   evaluar sus respectivas precisiones de clasificación al predecir tipos de
+   cobertura forestal en bosques no alterados.
+       El área de estudio incluyó cuatro áreas silvestres ubicadas en el Bosque
+   Nacional Roosevelt (Roosevelt National Forest) del norte de Colorado. Se
+   utilizaron un total de doce medidas cartográficas como variables independientes
+   en los modelos predictivos, mientras que siete tipos principales de cobertura
+   forestal se emplearon como variables dependientes. Se analizaron varios
+   subconjuntos de estas variables para determinar el mejor modelo predictivo
+   general.
+       Para cada subconjunto de variables cartográficas examinado en este estudio,
+   las precisiones relativas de clasificación indican que el enfoque de red
+   neuronal superó al método tradicional de análisis discriminante en la
+   predicción de tipos de cobertura forestal. El modelo final de red neuronal
+   tuvo una exactitud de clasificación absoluta mayor (70.58%) que el modelo
+   final correspondiente de análisis discriminante lineal (58.38%). En respaldo
+   de estos resultados de clasificación, se generaron treinta redes adicionales
+   con pesos iniciales seleccionados aleatoriamente. A partir de estas redes, la
+   exactitud absoluta media general del método de red neuronal fue de 70.52%,
+   con un intervalo de confianza del 95% de 70.26% a 70.80%. En consecuencia,
+   los gestores de recursos naturales pueden utilizar un método alternativo para
+   predecir tipos de cobertura forestal que es superior a los métodos
+   estadísticos tradicionales y adecuado para apoyar sus decisiones al
+   desarrollar estrategias de manejo de ecosistemas.
+
+   -- Rendimiento de clasificación de referencia:
+      -- Primeros 11,340 registros usados para el subconjunto de entrenamiento.
+      -- Siguientes 3,780 registros usados para el subconjunto de validación.
+      -- Últimos 565,892 registros usados para el subconjunto de prueba.
+      -- 70% Red Neuronal (retropropagación / backpropagation).
+      -- 58% Análisis Discriminante Lineal (LDA).
+
+
+4. Párrafo de información relevante:
+
+   Predicción del tipo de cobertura forestal únicamente a partir de variables
+   cartográficas (sin datos de teledetección remota directa). El tipo real de
+   cobertura forestal para una observación dada (celda de 30 x 30 metros) se
+   determinó a partir de datos del Sistema de Información de Recursos (RIS) de
+   la Región 2 del Servicio Forestal de EE. UU. (USFS). Las variables
+   independientes se derivaron de datos obtenidos originalmente del Servicio
+   Geológico de EE. UU. (USGS) y del USFS. Los datos están en su forma bruta
+   (sin escalar) y contienen columnas binarias (0 o 1) para las variables
+   independientes cualitativas (áreas silvestres y tipos de suelo).
+
+   Esta área de estudio incluye cuatro áreas silvestres ubicadas en el Bosque
+   Nacional Roosevelt del norte de Colorado. Estas áreas representan bosques con
+   perturbaciones mínimas causadas por el ser humano, de modo que los tipos de
+   cobertura forestal existentes son más el resultado de procesos ecológicos
+   que de prácticas de manejo forestal.
+
+   Información de contexto para estas cuatro áreas silvestres:
+   - Neota (área 2) probablemente tenga el valor medio de elevación más alto de
+     las 4 áreas silvestres. Rawah (área 1) y Comanche Peak (área 3) tendrían
+     un valor medio de elevación menor, mientras que Cache la Poudre (área 4)
+     tendría el valor medio de elevación más bajo.
+   - En cuanto a las principales especies arbóreas dominantes en estas áreas:
+     * Neota tendría abeto/pícea (spruce/fir, tipo 1).
+     * Rawah y Comanche Peak probablemente tendrían pino contorta (lodgepole pine,
+       tipo 2) como especie principal, seguido de abeto/pícea (tipo 1) y álamo
+       temblón (aspen, tipo 5).
+     * Cache la Poudre tendería a tener pino ponderosa (Ponderosa pine, tipo 3),
+       abeto de Douglas (Douglas-fir, tipo 6) y álamo/sauce (cottonwood/willow,
+       tipo 4).
+   - Las áreas Rawah y Comanche Peak tenderían a ser más típicas/representativas
+     del conjunto de datos general que Neota o Cache la Poudre, debido a su
+     variedad de especies arbóreas y rango de valores de variables predictoras
+     (elevación, etc.). Cache la Poudre probablemente sea más particular que las
+     demás debido a su rango de elevación relativamente bajo y su composición de
+     especies.
+
+
+5. Número de instancias (observaciones): 581,012
+
+
+6. Número de atributos: 12 medidas, distribuidas en 54 columnas de datos
+                        (10 variables cuantitativas, 4 áreas silvestres binarias
+                        y 40 variables binarias de tipo de suelo) + 1 columna
+                        de clase objetivo (55 columnas en total).
+
+
+7. Información de atributos:
+
+   Se proporciona el nombre del atributo, tipo de dato, unidad de medida y una
+   breve descripción. El tipo de cobertura forestal es el problema de
+   clasificación. El orden de este listado corresponde al orden de los valores
+   numéricos a lo largo de las filas de la base de datos.
+
+   Nombre                              Tipo de dato   Unidad de medida             Descripción
+   --------------------------------------------------------------------------------------------------------------------
+   Elevation                           cuantitativa   metros                       Elevación en metros
+   Aspect                              cuantitativa   acimut (grados)              Orientación/aspecto en grados acimutales
+   Slope                               cuantitativa   grados                       Pendiente del terreno en grados
+   Horizontal_Distance_To_Hydrology    cuantitativa   metros                       Distancia horizontal al agua superficial más cercana
+   Vertical_Distance_To_Hydrology      cuantitativa   metros                       Distancia vertical al agua superficial más cercana
+   Horizontal_Distance_To_Roadways     cuantitativa   metros                       Distancia horizontal a la carretera/camino más cercano
+   Hillshade_9am                       cuantitativa   índice de 0 a 255            Índice de sombreado a las 9:00 a.m., solsticio de verano
+   Hillshade_Noon                      cuantitativa   índice de 0 a 255            Índice de sombreado al mediodía, solsticio de verano
+   Hillshade_3pm                       cuantitativa   índice de 0 a 255            Índice de sombreado a las 3:00 p.m., solsticio de verano
+   Horizontal_Distance_To_Fire_Points  cuantitativa   metros                       Distancia horizontal al punto de ignición de incendio más cercano
+   Wilderness_Area (4 cols. binarias)  cualitativa    0 (ausencia) o 1 (presencia) Designación del área silvestre
+   Soil_Type (40 cols. binarias)       cualitativa    0 (ausencia) o 1 (presencia) Designación del tipo de suelo
+   Cover_Type (7 tipos)                entero         1 a 7                        Designación del tipo de cobertura forestal
+
+
+   Designación de códigos:
+
+   Áreas Silvestres (Wilderness Areas - Columnas 10 a 13):
+       1 -- Rawah Wilderness Area (Área Silvestre Rawah)
+       2 -- Neota Wilderness Area (Área Silvestre Neota)
+       3 -- Comanche Peak Wilderness Area (Área Silvestre Comanche Peak)
+       4 -- Cache la Poudre Wilderness Area (Área Silvestre Cache la Poudre)
+
+   Tipos de Suelo (Soil Types - Columnas 14 a 53, códigos 1 a 40):
+       Basados en las Unidades Ecológicas de Tierra (ELUs) del USFS para esta área de estudio:
+
+       Cód. Estudio  Cód. ELU USFS  Descripción
+       ------------------------------------------------------------------------------------------------
+        1            2702           Complejo familia Cathedral - afloramiento rocoso, extremadamente pedregoso.
+        2            2703           Complejo familias Vanet - Ratake, muy pedregoso.
+        3            2704           Complejo Haploborolis - afloramiento rocoso, cascajoso/rocoso (rubbly).
+        4            2705           Complejo familia Ratake - afloramiento rocoso, cascajoso/rocoso (rubbly).
+        5            2706           Complejo familia Vanet - afloramiento rocoso, cascajoso/rocoso (rubbly).
+        6            2717           Complejo familias Vanet - Wetmore - afloramiento rocoso, pedregoso.
+        7            3501           Familia Gothic.
+        8            3502           Complejo familias Supervisor - Limber.
+        9            4201           Familia Troutville, muy pedregoso.
+       10            4703           Complejo familias Bullwark - Catamount - afloramiento rocoso, cascajoso.
+       11            4704           Complejo familias Bullwark - Catamount - terreno rocoso, cascajoso.
+       12            4744           Complejo familia Legault - terreno rocoso, pedregoso.
+       13            4758           Complejo familia Catamount - terreno rocoso - familia Bullwark, cascajoso.
+       14            5101           Complejo Pachic Argiborolis - Aquolis.
+       15            5151           No especificado en el estudio de suelos y ELU del USFS.
+       16            6101           Complejo Cryaquolis - Cryoborolis.
+       17            6102           Complejo familia Gateview - Cryaquolis.
+       18            6731           Familia Rogert, muy pedregoso.
+       19            7101           Complejo Typic Cryaquolis - Borohemists.
+       20            7102           Complejo Typic Cryaquepts - Typic Cryaquolls.
+       21            7103           Complejo Typic Cryaquolls - familia Leighcan, sustrato glaciar (till).
+       22            7201           Familia Leighcan, sustrato glaciar, extremadamente lleno de cantos rodados.
+       23            7202           Complejo familia Leighcan, sustrato glaciar - Typic Cryaquolls.
+       24            7700           Familia Leighcan, extremadamente pedregoso.
+       25            7701           Familia Leighcan, cálida, extremadamente pedregoso.
+       26            7702           Complejo familias Granile - Catamount, muy pedregoso.
+       27            7709           Complejo familia Leighcan, cálida - afloramiento rocoso, extremadamente pedregoso.
+       28            7710           Complejo familia Leighcan - afloramiento rocoso, extremadamente pedregoso.
+       29            7745           Complejo familias Como - Legault, extremadamente pedregoso.
+       30            7746           Complejo familia Como - terreno rocoso - familia Legault, extremadamente pedregoso.
+       31            7755           Complejo familias Leighcan - Catamount, extremadamente pedregoso.
+       32            7756           Complejo familia Catamount - afloramiento rocoso - familia Leighcan, extremadamente pedregoso.
+       33            7757           Complejo familias Leighcan - Catamount - afloramiento rocoso, extremadamente pedregoso.
+       34            7790           Complejo Cryorthents - terreno rocoso, extremadamente pedregoso.
+       35            8703           Complejo Cryumbrepts - afloramiento rocoso - Cryaquepts.
+       36            8707           Complejo familia Bross - terreno rocoso - Cryumbrepts, extremadamente pedregoso.
+       37            8708           Complejo afloramiento rocoso - Cryumbrepts - Cryorthents, extremadamente pedregoso.
+       38            8771           Complejo familias Leighcan - Moran - Cryaquolls, extremadamente pedregoso.
+       39            8772           Complejo familia Moran - Cryorthents - Leighcan, extremadamente pedregoso.
+       40            8776           Complejo familia Moran - Cryorthents - terreno rocoso, extremadamente pedregoso.
+
+       Nota sobre la estructura del código ELU de 4 dígitos:
+       Primer dígito: zona climática         Segundo dígito: zona geológica
+       1. montano bajo seco                   1. aluvión
+       2. montano bajo                        2. glaciar
+       3. montano seco                        3. lutita (shale)
+       4. montano                             4. arenisca
+       5. montano seco y montano              5. sedimentaria mixta
+       6. montano y subalpino                 6. no especificada en el estudio ELU del USFS
+       7. subalpino                           7. ígnea y metamórfica
+       8. alpino                              8. volcánica
+
+       El tercer y cuarto dígito del código ELU son exclusivos de la unidad de
+       mapeo y no tienen un significado especial para las zonas climáticas o
+       geológicas.
+
+   Clases de Tipo de Cobertura Forestal (Cover_Type - Columna 54):
+       1 -- Spruce/Fir (Abeto / Pícea)
+       2 -- Lodgepole Pine (Pino contorta)
+       3 -- Ponderosa Pine (Pino ponderosa)
+       4 -- Cottonwood/Willow (Álamo / Sauce)
+       5 -- Aspen (Álamo temblón)
+       6 -- Douglas-fir (Abeto de Douglas)
+       7 -- Krummholz (Krummholz / vegetación arbórea achaparrada de alta montaña)
+
+
+8. Estadísticas resumidas básicas solo para variables cuantitativas:
+   (Todo el conjunto de datos — gracias a Phil Rennert por los valores resumidos):
+
+   Nombre                              Unidades           Media     Desv. Est.
+   ---------------------------------------------------------------------------
+   Elevation                           metros            2959.36     279.98
+   Aspect                              acimut (grados)    155.65     111.91
+   Slope                               grados              14.10       7.49
+   Horizontal_Distance_To_Hydrology    metros             269.43     212.55
+   Vertical_Distance_To_Hydrology      metros              46.42      58.30
+   Horizontal_Distance_To_Roadways     metros            2350.15    1559.25
+   Hillshade_9am                       índice de 0 a 255  212.15      26.77
+   Hillshade_Noon                      índice de 0 a 255  223.32      19.77
+   Hillshade_3pm                       índice de 0 a 255  142.53      38.27
+   Horizontal_Distance_To_Fire_Points  metros            1980.29    1324.19
+
+
+9. Valores faltantes en atributos: Ninguno (None).
+
+
+10. Distribución de clases (Variable objetivo Cover_Type):
+
+    Clase  Nombre                        Registros    Porcentaje aprox.
+    -------------------------------------------------------------------
+      1    Spruce/Fir (Abeto/Pícea)        211,840         36.46%
+      2    Lodgepole Pine (Pino contorta)  283,301         48.76%
+      3    Ponderosa Pine (Pino ponderosa)  35,754          6.15%
+      4    Cottonwood/Willow (Álamo/Sauce)   2,747          0.47%
+      5    Aspen (Álamo temblón)             9,493          1.63%
+      6    Douglas-fir (Abeto de Douglas)   17,367          2.99%
+      7    Krummholz (Alta montaña)         20,510          3.53%
+           Otros (other)                         0          0.00%
+    -------------------------------------------------------------------
+           Total de registros:             581,012        100.00%
+
+================================================================================
+Créditos del documento original:
+Jock A. Blackard
+08/28/1998 -- texto original
+12/07/1999 -- dirección postal actualizada, citas, información de contexto
+              del área de estudio y estadísticas resumidas agregadas.
+================================================================================
